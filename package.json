@@ -1,0 +1,22 @@
+{
+  "name": "wordtrail",
+  "productName": "词迹 WordTrail",
+  "version": "1.1.5",
+  "description": "词迹 WordTrail — 搜词、汇总、复习的桌面英语词典",
+  "main": "main.js",
+  "author": "WordTrail",
+  "license": "MIT",
+  "private": true,
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "electron .",
+    "pack": "node scripts/pack.mjs",
+    "test": "node scripts/test-sync.mjs"
+  },
+  "devDependencies": {
+    "@electron/asar": "^3.4.1",
+    "electron": "33.4.11"
+  }
+}

@@ -1,0 +1,12 @@
+node_modules/
+dist/
+out/
+release/
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+
+# GitHub CLI binary: keep the license, do not commit the 40 MB executable.
+resources/github/gh.exe
+resources/github/gh

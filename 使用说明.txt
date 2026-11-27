@@ -1,0 +1,50 @@
+词迹 WordTrail 1.1.5 — Windows x64 便携版
+
+一、运行
+1. 解压整个文件夹到任意位置（不要只复制 exe）。
+2. 双击“词迹 WordTrail.exe”。
+3. 首次运行若出现 Windows SmartScreen“未知发布者”，这是未做代码签名导致的；确认文件来自本仓库后，点“更多信息 → 仍要运行”。
+
+不需要管理员权限，不写 Program Files。学习数据保存在：
+%APPDATA%\WordTrail\data.json
+
+二、备份
+打开应用右上角“设置”：
+- “备份全部数据”导出 JSON；
+- “导入备份”恢复；
+- “打开数据文件夹”可直接复制 data.json。
+升级或移动程序目录不会自动删除词库，但仍建议定期备份。
+
+三、私有同步（可选）
+应用使用 GitHub CLI（gh）把词库同步到你自己的 GitHub 私有仓库。
+- 便携版优先使用 resources\github\gh.exe；
+- 如果该文件不存在，会使用 PATH 中的 gh。
+
+首次使用：
+1. 登录自己的 GitHub 账号：
+   .\resources\github\gh.exe auth login --hostname github.com
+   （如果 gh 已在 PATH 中，直接运行 gh auth login --hostname github.com）
+2. 创建私有仓库 wordtrail-backup，并带 README：
+   .\resources\github\gh.exe repo create wordtrail-backup --private --add-readme
+   也可以打开 https://github.com/new 手动创建，选择 Private，勾选 Add a README file。
+3. 回到应用，点右上角“检查同步”。
+
+应用会读取当前 gh 登录账号，只访问该账号名下的 wordtrail-backup；会检查仓库是否为 Private、是否不是 fork、默认分支是否为 main、当前账号是否有写权限。公开仓库会被拒绝。仓库缺失时，应用会提示当前账号和对应的创建命令。
+
+四、隐私
+- 词库、复习进度、星标和自己的原句默认只在本机。
+- 只有点“检查同步”时，才会写入你当前 GitHub 账号下的私有 wordtrail-backup 仓库。
+- 在线查词只发送当前单词或短语到中文维基词典、Tatoeba、MyMemory。
+- 应用不包含遥测、账号系统或第三方统计；GitHub 令牌由 gh 自己保管。
+
+五、许可证
+- 原项目：MIT License，见 LICENSE-WordTrail.txt。
+- 离线词典 ECDICT：MIT License，见 THIRD_PARTY_NOTICES.md。
+- GitHub CLI：MIT License，见 resources\github\LICENSE。
+- Electron/Chromium：见根目录 LICENSE、LICENSES.chromium.html。
+
+六、版本与链接
+版本：1.1.5（2026-11-27）
+最新版本：https://github.com/Meteor021/WordTrail/releases/latest
+演示视频：https://github.com/Meteor021/WordTrail/releases/latest/download/WordTrail-demo.mp4
+源码与完整说明：README.md

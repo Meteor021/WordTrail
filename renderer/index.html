@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self' blob:; connect-src 'none'; font-src 'self';">
+  <title>词迹 WordTrail</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <svg class="svg-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></symbol>
+    <symbol id="i-cards" viewBox="0 0 24 24"><rect x="3" y="7" width="13" height="14" rx="2.5"/><path d="M8 3.5h10.5A2.5 2.5 0 0 1 21 6v11"/><path d="M7 12h5M7 16h3"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 5.5v16"/><path d="M8 7h8M8 11h6"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M8 3v4M16 3v4M3 10h18"/><path d="M8 14h2M14 14h2M8 18h2M14 18h2"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 .6 1.7 1.7 0 0 0-.4 1.1V21a2 2 0 1 1-4 0v-.1A1.7 1.7 0 0 0 8.6 19.4a1.7 1.7 0 0 0-1.88.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-.6-1 1.7 1.7 0 0 0-1.1-.4H3a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 4.6 8.6a1.7 1.7 0 0 0-.34-1.88l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-.6 1.7 1.7 0 0 0 .4-1.1V3a2 2 0 1 1 4 0v.1A1.7 1.7 0 0 0 15.4 4.6a1.7 1.7 0 0 0 1.88-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9c.14.38.36.72.66 1 .3.28.68.43 1.08.4H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5.6z"/></symbol>
+    <symbol id="i-volume" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9z"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 6.5"/></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M4 12h16M14 6l6 6-6 6"/></symbol>
+    <symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+    <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 22c4 0 7-2.9 7-6.8 0-3-1.7-5.2-3.3-7C14.3 6.6 13 5.2 13 3c-3.3 1.4-5.3 4-5.3 6.4 0 1 .3 1.8.8 2.6-.9-.2-1.6-.8-2.1-1.5C5.4 12 5 13.5 5 15.2 5 19.1 8 22 12 22z"/><path d="M9.5 17.5c0 1.4 1.1 2.5 2.5 2.5s2.5-1.1 2.5-2.5c0-1.5-1.2-2.4-2.5-3.5-1.3 1.1-2.5 2-2.5 3.5z"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/><path d="M10 11v5M14 11v5"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 19h16"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 19h16"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 6.5A2.5 2.5 0 0 1 5.5 4H10l2 2.5h6.5A2.5 2.5 0 0 1 21 9v8.5a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/></symbol>
+    <symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M12 3l1.7 5.3L19 10l-5.3 1.7L12 17l-1.7-5.3L5 10l5.3-1.7z"/><path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+    <symbol id="i-shuffle" viewBox="0 0 24 24"><path d="M3 6h3.5c4.5 0 6.5 12 11 12H21M17 14l4 4-4 4"/><path d="M3 18h3.5c1.4 0 2.6-1.2 3.7-3M14 8.5c.8-1.5 1.8-2.5 3.5-2.5H21M17 2l4 4-4 4"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
+    <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></symbol>
+  </svg>
+
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">词</div>
+        <div class="brand-text">
+          <div class="brand-name">词迹</div>
+          <div class="brand-sub">WORDTRAIL</div>
+        </div>
+      </div>
+
+      <nav class="nav" aria-label="主导航">
+        <button class="nav-item active" data-view="search">
+          <svg><use href="#i-search"/></svg><span>查词</span><kbd>⌘K</kbd>
+        </button>
+        <button class="nav-item" data-view="review">
+          <svg><use href="#i-cards"/></svg><span>复习</span><span class="nav-badge" id="navDueBadge" hidden>0</span>
+        </button>
+        <button class="nav-item" data-view="library">
+          <svg><use href="#i-book"/></svg><span>词库</span><span class="nav-count" id="navWordCount">0</span>
+        </button>
+        <button class="nav-item" data-view="weekly">
+          <svg><use href="#i-calendar"/></svg><span>汇总</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-spacer"></div>
+
+      <div class="streak-card">
+        <div class="streak-top">
+          <div class="streak-icon"><svg><use href="#i-flame"/></svg></div>
+          <div>
+            <div class="streak-number"><span id="sideStreak">0</span> 天</div>
+            <div class="streak-label">连续学习</div>
+          </div>
+        </div>
+        <div class="week-dots" id="sideWeekDots" aria-label="最近七天学习情况"></div>
+      </div>
+
+      <button class="side-link" id="settingsBtn">
+        <svg><use href="#i-settings"/></svg><span>设置</span>
+      </button>
+      <div class="offline-note"><span class="dot"></span> 离线词典 <span id="dictCountLabel">64,945</span> 词</div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <span class="topbar-crumb" id="crumb">查词</span>
+          <span class="topbar-sep">/</span>
+          <span class="topbar-date" id="todayLabel"></span>
+        </div>
+        <div class="topbar-right">
+          <button class="ghost-btn" id="syncBtn" aria-live="polite" title="检查当前 GitHub 账号的私有词库，有更新时同步">检查同步</button>
+          <button class="ghost-btn" id="quickReviewBtn">
+            <svg><use href="#i-cards"/></svg>
+            <span>开始复习</span>
+            <span class="mini-badge" id="quickDueBadge" hidden>0</span>
+          </button>
+        </div>
+      </header>
+
+      <div class="scroll-area" id="scrollArea">
+        <!-- ============ SEARCH ============ -->
+        <section class="view active" id="view-search" data-view-panel="search">
+          <div class="hero" id="searchHero">
+            <div class="hero-kicker"><span class="kicker-line"></span>你的英文词汇手账</div>
+            <h1>今天，想查哪个词？</h1>
+            <p class="hero-sub">查过的词会自动收进词库，按记忆节奏汇总复习。</p>
+
+            <div class="search-wrap" id="searchWrap">
+              <div class="search-box" id="searchBox">
+                <svg class="search-icon"><use href="#i-search"/></svg>
+                <input id="searchInput" type="text" placeholder="输入英文单词、短语或句子…" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="搜索英文单词">
+                <button class="clear-btn" id="clearSearchBtn" title="清空" hidden><svg><use href="#i-close"/></svg></button>
+                <button class="search-go" id="searchBtn">查词 <kbd>Enter</kbd></button>
+              </div>
+              <div class="suggest-panel" id="suggestPanel" hidden></div>
+            </div>
+
+            <div class="quick-chips" id="quickChips">
+              <span>试试</span>
+              <button class="chip" data-word="serendipity">serendipity</button>
+              <button class="chip" data-word="resilient">resilient</button>
+              <button class="chip" data-word="procrastinate">procrastinate</button>
+              <button class="chip" data-word="look after">look after</button>
+            </div>
+          </div>
+
+          <div id="searchHome">
+            <div class="stat-grid">
+              <article class="stat-card stat-accent">
+                <div class="stat-top"><span>今日新词</span><svg><use href="#i-sparkle"/></svg></div>
+                <div class="stat-value"><strong id="statNewToday">0</strong><span>个</span></div>
+                <div class="stat-foot" id="statNewFoot">从今天的一次查词开始</div>
+              </article>
+              <article class="stat-card">
+                <div class="stat-top"><span>待复习</span><svg><use href="#i-cards"/></svg></div>
+                <div class="stat-value"><strong id="statDue">0</strong><span>个</span></div>
+                <div class="stat-foot" id="statDueFoot">记忆节奏：1 / 2 / 4 / 7 天</div>
+              </article>
+              <article class="stat-card">
+                <div class="stat-top"><span>已收录</span><svg><use href="#i-book"/></svg></div>
+                <div class="stat-value"><strong id="statTotal">0</strong><span>个</span></div>
+                <div class="stat-foot" id="statTotalFoot">词库会自动去重</div>
+              </article>
+              <article class="stat-card">
+                <div class="stat-top"><span>连续学习</span><svg><use href="#i-flame"/></svg></div>
+                <div class="stat-value"><strong id="statStreak">0</strong><span>天</span></div>
+                <div class="stat-foot" id="statStreakFoot">保持每天碰一次英语</div>
+              </article>
+            </div>
+
+            <div class="home-grid">
+              <article class="panel recent-panel">
+                <div class="panel-head">
+                  <div>
+                    <h2>最近查过</h2>
+                    <p>你的搜索会自动留下痕迹</p>
+                  </div>
+                  <button class="text-btn" data-view-link="library">全部词库 <svg><use href="#i-arrow-right"/></svg></button>
+                </div>
+                <div class="recent-list" id="recentList"></div>
+              </article>
+
+              <article class="panel review-panel">
+                <div class="review-ring" id="reviewRing">
+                  <div class="ring-inner">
+                    <strong id="ringDue">0</strong>
+                    <span>待复习</span>
+                  </div>
+                </div>
+                <h2 id="reviewPanelTitle">今天的复习</h2>
+                <p id="reviewPanelHint">查几个词，明天开始第一次回顾。</p>
+                <button class="primary-btn wide" id="startReviewBtn">
+                  <span>开始复习</span><svg><use href="#i-arrow-right"/></svg>
+                </button>
+                <div class="next-review" id="nextReviewLine">下一次复习：明天</div>
+              </article>
+            </div>
+
+            <div class="week-strip" id="weekStrip">
+              <div class="week-strip-copy">
+                <span class="week-strip-label">本周词汇汇总</span>
+                <span class="week-strip-text" id="weekStripText">这周还没有查词记录</span>
+              </div>
+              <button class="text-btn light" data-view-link="weekly">查看汇总 <svg><use href="#i-arrow-right"/></svg></button>
+            </div>
+          </div>
+
+          <div id="wordDetail" class="word-detail" hidden></div>
+
+          <div id="searchEmpty" class="search-empty" hidden>
+            <div class="empty-illustration"><svg><use href="#i-search"/></svg></div>
+            <h2 id="emptyTitle">没有找到这个词</h2>
+            <p id="emptyText">换一个拼写试试，或使用在线翻译。</p>
+            <div class="empty-actions" id="emptyActions"></div>
+          </div>
+        </section>
+
+        <!-- ============ REVIEW ============ -->
+        <section class="view" id="view-review" data-view-panel="review">
+          <div class="page-head">
+            <div>
+              <div class="eyebrow">REVIEW</div>
+              <h1>今日复习</h1>
+              <p id="reviewSubtitle">按记忆曲线，把见过的词再捞回来。</p>
+            </div>
+            <div class="review-head-stat" id="reviewHeadStat">
+              <span>今日进度</span>
+              <strong id="reviewProgressText">0 / 0</strong>
+            </div>
+          </div>
+
+          <div id="reviewEmpty" class="empty-state" hidden>
+            <div class="empty-orb"><svg><use href="#i-check"/></svg></div>
+            <h2>今天的复习完成了</h2>
+            <p id="reviewEmptyText">没有到期的单词。去查几个新词，或回顾本周汇总。</p>
+            <div class="empty-actions">
+              <button class="primary-btn" data-view-link="search">去查词</button>
+              <button class="secondary-btn" data-view-link="weekly">看本周汇总</button>
+            </div>
+          </div>
+
+          <div id="reviewSession" class="review-session" hidden>
+            <div class="review-progress-bar"><span id="reviewProgressFill"></span></div>
+            <div class="review-stage">
+              <div class="review-topline">
+                <span id="reviewCounter">1 / 10</span>
+                <span class="review-mode" id="reviewMode">今日复习</span>
+              </div>
+
+              <article class="flashcard" id="flashcard">
+                <div class="flash-source" id="flashSource">离线词典</div>
+                <div class="flash-word" id="flashWord">word</div>
+                <div class="flash-phonetic-row">
+                  <span class="flash-phonetic" id="flashPhonetic"></span>
+                  <button class="round-icon" id="flashSpeakBtn" title="朗读"><svg><use href="#i-volume"/></svg></button>
+                </div>
+                <div class="flash-hint" id="flashHint">先在心里回想它的意思，再翻开答案</div>
+                <button class="secondary-btn small example-hint-button" id="exampleHintBtn" type="button" aria-keyshortcuts="E" hidden>
+                  <span id="exampleHintLabel">看例句提示</span><kbd aria-hidden="true">E</kbd>
+                </button>
+                <div class="example-hint" id="exampleHintText" aria-live="polite" hidden></div>
+
+                <div class="flash-answer" id="flashAnswer" hidden>
+                  <div class="answer-divider"></div>
+                  <div class="answer-translations" id="flashTranslations"></div>
+                  <div class="dictionary-credit" id="flashWikiSource" hidden></div>
+                  <div class="answer-definition" id="flashDefinition"></div>
+                  <div class="answer-example" id="flashExample"></div>
+                </div>
+
+                <button class="reveal-btn" id="revealBtn">
+                  <svg><use href="#i-edit"/></svg>
+                  <span>显示释义</span>
+                  <kbd>Space</kbd>
+                </button>
+              </article>
+
+              <div class="grade-row" id="gradeRow" hidden>
+                <button class="grade grade-forgot" data-grade="forgot">
+                  <span class="grade-key">1</span>
+                  <span class="grade-name">忘记</span>
+                  <span class="grade-note">明天再来</span>
+                </button>
+                <button class="grade grade-hard" data-grade="hard">
+                  <span class="grade-key">2</span>
+                  <span class="grade-name">模糊</span>
+                  <span class="grade-note">很快再见</span>
+                </button>
+                <button class="grade grade-good" data-grade="good">
+                  <span class="grade-key">3</span>
+                  <span class="grade-name">记得</span>
+                  <span class="grade-note">拉长间隔</span>
+                </button>
+              </div>
+            </div>
+
+            <aside class="review-side">
+              <div class="side-mini-stat">
+                <span>本轮完成</span>
+                <strong id="sessionDone">0</strong>
+              </div>
+              <div class="side-mini-stat">
+                <span>记得</span>
+                <strong id="sessionGood">0</strong>
+              </div>
+              <div class="side-mini-stat">
+                <span>忘记</span>
+                <strong id="sessionForgot">0</strong>
+              </div>
+              <div class="side-tip">
+                <svg><use href="#i-info"/></svg>
+                <p>不认识的词选「忘记」，它会在明天再次出现；连续记得，间隔会逐渐拉长。</p>
+              </div>
+              <button class="side-exit" id="exitReviewBtn">结束本轮</button>
+            </aside>
+          </div>
+
+          <div id="reviewDone" class="review-done" hidden>
+            <div class="done-mark"><svg><use href="#i-check"/></svg></div>
+            <div class="eyebrow">SESSION COMPLETE</div>
+            <h2>这一轮复习完成了</h2>
+            <p id="reviewDoneText">你回顾了 0 个单词。</p>
+            <div class="done-stats">
+              <div><strong id="doneGood">0</strong><span>记得</span></div>
+              <div><strong id="doneHard">0</strong><span>模糊</span></div>
+              <div><strong id="doneForgot">0</strong><span>忘记</span></div>
+            </div>
+            <div class="empty-actions">
+              <button class="primary-btn" id="reviewAgainBtn">再来一轮</button>
+              <button class="secondary-btn" data-view-link="search">去查词</button>
+              <button class="secondary-btn" data-view-link="weekly">看汇总</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ LIBRARY ============ -->
+        <section class="view" id="view-library" data-view-panel="library">
+          <div class="page-head">
+            <div>
+              <div class="eyebrow">LIBRARY</div>
+              <h1>我的词库</h1>
+              <p>所有查过的词都在这里，可以筛选、标记和导出。</p>
+            </div>
+            <div class="page-actions">
+              <button class="secondary-btn" id="exportLibraryBtn"><svg><use href="#i-download"/></svg> 导出</button>
+            </div>
+          </div>
+
+          <div class="library-toolbar">
+            <div class="filter-search">
+              <svg><use href="#i-search"/></svg>
+              <input id="librarySearch" type="text" placeholder="筛选单词或释义…" autocomplete="off">
+            </div>
+            <div class="tabs" id="libraryTabs">
+              <button class="tab active" data-filter="all">全部 <span id="tabAllCount">0</span></button>
+              <button class="tab" data-filter="due">待复习 <span id="tabDueCount">0</span></button>
+              <button class="tab" data-filter="starred">星标 <span id="tabStarCount">0</span></button>
+              <button class="tab" data-filter="mastered">已掌握 <span id="tabMasteredCount">0</span></button>
+            </div>
+            <select class="sort-select" id="librarySort" aria-label="排序">
+              <option value="recent">最近查询</option>
+              <option value="added">最早收录</option>
+              <option value="due">复习时间</option>
+              <option value="alpha">字母顺序</option>
+            </select>
+          </div>
+
+          <div class="library-list-head">
+            <span>单词</span><span>释义</span><span>查询</span><span>状态</span><span></span>
+          </div>
+          <div class="library-list" id="libraryList"></div>
+          <div class="empty-state compact" id="libraryEmpty" hidden>
+            <div class="empty-orb"><svg><use href="#i-book"/></svg></div>
+            <h2>词库还是空的</h2>
+            <p>查过的单词会自动出现在这里。</p>
+            <div class="empty-actions">
+              <button class="primary-btn" data-view-link="search">去查第一个词</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ WEEKLY ============ -->
+        <section class="view" id="view-weekly" data-view-panel="weekly">
+          <div class="page-head">
+            <div>
+              <div class="eyebrow">WEEKLY DIGEST</div>
+              <h1>词汇汇总</h1>
+              <p>按周整理你查过的词，适合周末集中回顾。</p>
+            </div>
+            <div class="week-switcher">
+              <button class="round-icon bordered" id="prevWeekBtn" title="上一周"><svg><use href="#i-chevron-left"/></svg></button>
+              <div class="week-switcher-label">
+                <strong id="weekRangeLabel">本周</strong>
+                <span id="weekSubLabel"></span>
+              </div>
+              <button class="round-icon bordered" id="nextWeekBtn" title="下一周"><svg><use href="#i-chevron-right"/></svg></button>
+            </div>
+          </div>
+
+          <div class="weekly-stats">
+            <div class="weekly-stat"><span>本周查词</span><strong id="weekSearches">0</strong><small>次搜索</small></div>
+            <div class="weekly-stat"><span>新收录</span><strong id="weekNew">0</strong><small>个新词</small></div>
+            <div class="weekly-stat"><span>复习次数</span><strong id="weekReviews">0</strong><small>次回顾</small></div>
+            <div class="weekly-stat"><span>活跃天数</span><strong id="weekActiveDays">0</strong><small>/ 7 天</small></div>
+          </div>
+
+          <div class="weekly-grid">
+            <article class="panel chart-panel">
+              <div class="panel-head">
+                <div><h2>这一周的节奏</h2><p>每天查词与复习的次数</p></div>
+                <div class="chart-legend"><span class="legend-search"></span>查词 <span class="legend-review"></span>复习</div>
+              </div>
+              <div class="bar-chart" id="weekChart"></div>
+            </article>
+            <article class="panel digest-summary">
+              <div class="panel-head"><div><h2>本周小结</h2><p>一句话回顾</p></div></div>
+              <p class="digest-sentence" id="digestSentence">这周还没有开始查词。</p>
+              <div class="digest-tags" id="digestTags"></div>
+              <div class="digest-actions">
+                <button class="primary-btn small" id="reviewWeekBtn"><svg><use href="#i-shuffle"/></svg> 复习本周词汇</button>
+                <button class="secondary-btn small" id="exportWeekBtn"><svg><use href="#i-download"/></svg> 导出 Markdown</button>
+              </div>
+            </article>
+          </div>
+
+          <article class="panel digest-panel">
+            <div class="panel-head">
+              <div><h2>逐日词汇</h2><p id="digestRange">按查询日期整理</p></div>
+              <button class="text-btn" id="copyWeekBtn"><svg><use href="#i-copy"/></svg> 复制汇总</button>
+            </div>
+            <div class="digest-days" id="digestDays"></div>
+            <div class="empty-state compact" id="weeklyEmpty" hidden>
+              <div class="empty-orb"><svg><use href="#i-calendar"/></svg></div>
+              <h2>这一周还没有记录</h2>
+              <p>去查几个词，汇总会自动生成。</p>
+              <button class="primary-btn" data-view-link="search">去查词</button>
+            </div>
+          </article>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- Settings modal -->
+  <div class="modal-backdrop" id="settingsModal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+      <div class="modal-head">
+        <div><div class="eyebrow">SETTINGS</div><h2 id="settingsTitle">设置</h2></div>
+        <button class="round-icon" id="closeSettingsBtn" title="关闭"><svg><use href="#i-close"/></svg></button>
+      </div>
+      <div class="modal-body">
+        <section class="setting-section">
+          <h3>复习节奏</h3>
+          <div class="setting-row">
+            <div><label>每日复习上限</label><p>一次最多回顾多少个到期单词</p></div>
+            <select id="dailyLimitSelect">
+              <option value="10">10 个</option>
+              <option value="20">20 个</option>
+              <option value="30">30 个</option>
+              <option value="50">50 个</option>
+              <option value="100">100 个</option>
+            </select>
+          </div>
+          <div class="setting-row">
+            <div><label>每日提醒</label><p>打开应用时，如果有待复习的词就提醒一次</p></div>
+            <label class="switch"><input type="checkbox" id="notifyToggle"><span></span></label>
+          </div>
+          <div class="setting-row">
+            <div><label for="autoSpeakToggle">查词自动朗读</label><p>查词后朗读英文发音</p></div>
+            <label class="switch"><input type="checkbox" id="autoSpeakToggle"><span></span></label>
+          </div>
+          <div class="setting-row">
+            <div><label for="reviewAutoSpeakToggle">复习自动朗读</label><p>每张复习卡出现时朗读单词</p></div>
+            <label class="switch"><input type="checkbox" id="reviewAutoSpeakToggle" checked><span></span></label>
+          </div>
+        </section>
+
+        <section class="setting-section">
+          <h3>数据</h3>
+          <div class="setting-row">
+            <div><label>导出词库</label><p>导出为 Markdown，方便打印或放进笔记</p></div>
+            <button class="secondary-btn small" id="settingsExportBtn">导出</button>
+          </div>
+          <div class="setting-row">
+            <div><label>备份全部数据</label><p>包含词库、复习记录和设置</p></div>
+            <button class="secondary-btn small" id="backupBtn">备份</button>
+          </div>
+          <div class="setting-row">
+            <div><label>导入备份</label><p>用之前的备份恢复，会覆盖当前数据</p></div>
+            <button class="secondary-btn small" id="importBtn">导入</button>
+          </div>
+          <div class="setting-row">
+            <div><label>数据文件夹</label><p id="dataPathLabel">本地保存，不上传云端</p></div>
+            <button class="secondary-btn small" id="openFolderBtn"><svg><use href="#i-folder"/></svg> 打开</button>
+          </div>
+        </section>
+
+        <section class="setting-section danger-section">
+          <h3>危险操作</h3>
+          <div class="setting-row">
+            <div><label>清空所有数据</label><p>删除词库、复习记录和设置，无法恢复</p></div>
+            <button class="danger-btn small" id="clearDataBtn">清空</button>
+          </div>
+        </section>
+
+        <section class="about-section">
+          <div class="about-brand"><span>词</span> 词迹 WordTrail</div>
+          <p>离线词典数据来自 <a href="https://github.com/skywind3000/ECDICT" id="ecdictLink">ECDICT</a>（MIT License）。联网时只查询当前单词或短语，词库、复习进度和自己添加的原句保存在本机；启用同步时只写入你当前 GitHub 账号下的私有 <code>wordtrail-backup</code> 仓库。</p>
+          <p class="version-line" id="versionLine">版本 1.1.5</p>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" hidden></div>
+
+  <script src="wiktionary.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
