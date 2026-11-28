@@ -1,4 +1,4 @@
-词迹 WordTrail 1.1.5 — Windows x64 便携版
+词迹 WordTrail 1.1.6 — Windows x64 便携版
 
 一、运行
 1. 解压整个文件夹到任意位置（不要只复制 exe）。
@@ -9,7 +9,7 @@
 %APPDATA%\WordTrail\data.json
 
 二、备份
-打开应用右上角“设置”：
+打开应用左下角“设置”：
 - “备份全部数据”导出 JSON；
 - “导入备份”恢复；
 - “打开数据文件夹”可直接复制 data.json。
@@ -21,9 +21,9 @@
 - 如果该文件不存在，会使用 PATH 中的 gh。
 
 首次使用：
-1. 登录自己的 GitHub 账号：
-   .\resources\github\gh.exe auth login --hostname github.com
-   （如果 gh 已在 PATH 中，直接运行 gh auth login --hostname github.com）
+1. 在“设置 → GitHub 私有同步”点击“登录 / 重新授权”。
+   把应用显示的一次性验证码填写到 GitHub 网页，确认是存放词库备份的账号，再同意授权。
+   登录过期时，点“检查同步”会打开该设置，也可以直接点“登录 / 重新授权”。
 2. 创建私有仓库 wordtrail-backup，并带 README：
    .\resources\github\gh.exe repo create wordtrail-backup --private --add-readme
    也可以打开 https://github.com/new 手动创建，选择 Private，勾选 Add a README file。
@@ -44,7 +44,7 @@
 - Electron/Chromium：见根目录 LICENSE、LICENSES.chromium.html。
 
 六、版本与链接
-版本：1.1.5（2026-11-27）
+版本：1.1.6（2026-11-28）
 最新版本：https://github.com/Meteor021/WordTrail/releases/latest
 使用截图与在线说明：https://github.com/Meteor021/WordTrail#使用截图
 源码与完整说明：README.md

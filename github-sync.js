@@ -3,13 +3,15 @@
 const fs = require('node:fs/promises');
 const path = require('node:path');
 const crypto = require('node:crypto');
-const { execFile } = require('node:child_process');
+const { execFile, spawn } = require('node:child_process');
 const execute = require('node:util').promisify(execFile);
 
 const REPOSITORY_NAME = 'wordtrail-backup';
 const BRANCH = 'main';
 const FILENAME = 'wordtrail.json';
 const MAX_BYTES = 16 * 1024 * 1024;
+const AUTH_REQUIRED = 'GITHUB_AUTH_REQUIRED';
+const DEVICE_URL = 'https://github.com/login/device';
 const isObject = (value) => value && typeof value === 'object' && !Array.isArray(value);
 const isBlobSha = (value) => typeof value === 'string' && /^[a-f0-9]{40}$/.test(value);
 
@@ -66,18 +68,70 @@ async function locateGitHubCli() {
   throw new Error('找不到 GitHub CLI（gh）。请安装 GitHub CLI 并把 gh 加入 PATH；便携版也可以使用 resources/github/gh.exe。');
 }
 
-async function gitHubToken(executable) {
-  const env = { ...process.env, GH_PROMPT_DISABLED: '1', GH_NO_UPDATE_NOTIFIER: '1' };
+function githubCliEnv(proxy) {
+  const env = { ...process.env, GH_PROMPT_DISABLED: '1', GH_NO_UPDATE_NOTIFIER: '1', NO_COLOR: '1' };
   for (const key of Object.keys(env)) {
     if (/^(GH_TOKEN|GITHUB_TOKEN|GH_ENTERPRISE_TOKEN|GITHUB_ENTERPRISE_TOKEN|GH_DEBUG|GH_FORCE_TTY)$/i.test(key)) delete env[key];
   }
+  if (proxy && !env.HTTPS_PROXY && !env.https_proxy) env.HTTPS_PROXY = proxy;
+  return env;
+}
+
+async function gitHubToken(executable) {
   try {
     const { stdout } = await execute(executable, ['auth', 'token', '--hostname', 'github.com'],
-      { env, windowsHide: true, timeout: 15000 });
+      { env: githubCliEnv(), windowsHide: true, timeout: 15000 });
     const token = stdout.trim();
     if (token && !/\s/.test(token)) return token;
   } catch { /* The CLI keeps the credential in its own store. */ }
-  throw new Error('GitHub CLI 尚未登录。请运行 `gh auth login --hostname github.com`，登录你自己的 GitHub 账号后重试。');
+  throw Object.assign(new Error('请在设置中登录 GitHub，再检查同步。'), { code: AUTH_REQUIRED });
+}
+
+async function authorizeGitHub({ onCode, signal, systemFetch, proxy }) {
+  const executable = await locateGitHubCli();
+  await new Promise((resolve, reject) => {
+    const child = spawn(executable, ['auth', 'login', '--hostname', 'github.com', '--web', '--skip-ssh-key', '--clipboard=false'], {
+      env: githubCliEnv(proxy), windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'], signal,
+    });
+    let output = '';
+    let deviceCode;
+    let failure;
+    const setDeadline = (ms, message) => setTimeout(() => {
+      failure = new Error(message);
+      child.kill();
+    }, ms);
+    let deadline = setDeadline(30000, '未收到 GitHub 授权码，请检查网络后重试。');
+    const readCode = (chunk) => {
+      if (deviceCode) return;
+      output = (output + chunk).slice(-1024);
+      const code = /one-time code:\s*([A-Z0-9]{4}-[A-Z0-9]{4})\b/i.exec(output)?.[1];
+      if (!code) return;
+      deviceCode = code.toUpperCase();
+      output = '';
+      clearTimeout(deadline);
+      deadline = setDeadline(15 * 60 * 1000, '授权等待已超时，请重新开始。');
+      onCode(deviceCode);
+    };
+    child.stdout.on('data', readCode);
+    child.stderr.on('data', readCode);
+    child.on('error', (error) => {
+      if (error.name !== 'AbortError') failure = new Error('无法启动 GitHub CLI，请检查安装后重试。');
+    });
+    child.once('close', (code) => {
+      clearTimeout(deadline);
+      if (signal.aborted) return reject(signal.reason);
+      if (code === 0 && !failure) return resolve();
+      reject(failure || new Error(deviceCode
+        ? 'GitHub 授权未完成或验证码已过期，请重新开始。'
+        : '无法向 GitHub 请求授权码，请检查网络后重试。'));
+    });
+  });
+  signal.throwIfAborted();
+  const api = await openGitHubApi(systemFetch, executable);
+  const user = await api('user');
+  signal.throwIfAborted();
+  if (typeof user?.login !== 'string' || !user.login) throw new Error('无法确认已登录的 GitHub 账号，请重试。');
+  return user.login;
 }
 
 async function requestGitHub(fetcher, token, endpoint, body) {
@@ -107,20 +161,20 @@ async function requestGitHub(fetcher, token, endpoint, body) {
     await response.body?.cancel().catch(() => {});
     const status = response.status;
     const proxyDenied = status === 403 && !response.headers.has('x-github-request-id');
-    const message = status === 401 ? 'GitHub 登录已失效，请重新运行 `gh auth login --hostname github.com`。'
+    const message = status === 401 ? 'GitHub 登录已失效，请重新授权。'
       : proxyDenied ? '网络或代理拒绝了 GitHub 请求，请检查连接后重试。'
       : status === 403 ? 'GitHub 拒绝了请求，请检查仓库访问权限或稍后重试。'
       : status === 429 ? 'GitHub 请求过于频繁，请稍后重试。'
       : status === 404 ? 'GitHub 资源不存在（HTTP 404）。'
       : `GitHub 请求失败（HTTP ${status}）。`;
-    throw Object.assign(new Error(message), { status });
+    throw Object.assign(new Error(message), { status, ...(status === 401 ? { code: AUTH_REQUIRED } : {}) });
   }
   try { return await response.json(); }
   catch { throw new Error('GitHub 返回了无法读取的响应。'); }
 }
 
-async function openGitHubApi(systemFetch) {
-  const token = await gitHubToken(await locateGitHubCli());
+async function openGitHubApi(systemFetch, executable) {
+  const token = await gitHubToken(executable || await locateGitHubCli());
   let fetcher = globalThis.fetch;
   return async (endpoint, body) => {
     try { return await requestGitHub(fetcher, token, endpoint, body); }
@@ -242,4 +296,4 @@ async function sync(snapshot, choose, { api, systemFetch } = {}) {
   return { base: remoteBase, data: remote.data, verified: true, message: '已同步 GitHub 词库。' };
 }
 
-module.exports = { sync, snapshotHash, locateGitHubCli };
+module.exports = { sync, snapshotHash, locateGitHubCli, authorizeGitHub, AUTH_REQUIRED, DEVICE_URL };

@@ -429,6 +429,28 @@
       </div>
       <div class="modal-body">
         <section class="setting-section">
+          <h3>GitHub 私有同步</h3>
+          <div class="setting-row github-auth-row">
+            <div>
+              <label>GitHub 账号</label>
+              <p id="githubAuthStatus" role="status">首次使用或登录过期时，请使用存放词库备份的账号授权。</p>
+            </div>
+            <div class="github-auth-actions">
+              <button type="button" class="secondary-btn small" id="githubAuthBtn">登录 / 重新授权</button>
+              <button type="button" class="secondary-btn small" id="githubAuthCancelBtn" hidden>取消</button>
+            </div>
+          </div>
+          <div class="github-device" id="githubDevice" hidden>
+            <span>GitHub 一次性验证码</span>
+            <code id="githubDeviceCode"></code>
+            <div class="github-auth-actions">
+              <button type="button" class="secondary-btn small" id="githubCopyCodeBtn">复制验证码</button>
+              <button type="button" class="secondary-btn small" id="githubOpenDeviceBtn">打开 GitHub</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="setting-section">
           <h3>复习节奏</h3>
           <div class="setting-row">
             <div><label>每日复习上限</label><p>一次最多回顾多少个到期单词</p></div>
@@ -485,7 +507,7 @@
         <section class="about-section">
           <div class="about-brand"><span>词</span> 词迹 WordTrail</div>
           <p>离线词典数据来自 <a href="https://github.com/skywind3000/ECDICT" id="ecdictLink">ECDICT</a>（MIT License）。联网时只查询当前单词或短语，词库、复习进度和自己添加的原句保存在本机；启用同步时只写入你当前 GitHub 账号下的私有 <code>wordtrail-backup</code> 仓库。</p>
-          <p class="version-line" id="versionLine">版本 1.1.5</p>
+          <p class="version-line" id="versionLine">版本 1.1.6</p>
         </section>
       </div>
     </div>

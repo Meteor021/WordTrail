@@ -1,7 +1,7 @@
 {
   "name": "wordtrail",
   "productName": "词迹 WordTrail",
-  "version": "1.1.5",
+  "version": "1.1.6",
   "description": "词迹 WordTrail — 搜词、汇总、复习的桌面英语词典",
   "main": "main.js",
   "author": "WordTrail",

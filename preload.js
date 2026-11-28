@@ -6,6 +6,11 @@ contextBridge.exposeInMainWorld('api', {
   loadDictionary: () => ipcRenderer.invoke('dict:load'),
   loadData: () => ipcRenderer.invoke('data:load'),
   syncWords: (snapshot) => ipcRenderer.invoke('wordtrail:sync', snapshot),
+  authorizeGitHub: () => ipcRenderer.invoke('github:authorize'),
+  cancelGitHubAuthorization: () => ipcRenderer.invoke('github:cancel-authorization'),
+  onGitHubAuthCode: (callback) => {
+    ipcRenderer.on('github:auth-code', (_event, code) => callback(code));
+  },
   saveData: (data, markSynced) => ipcRenderer.invoke('data:save', data, markSynced),
   exportText: (payload) => ipcRenderer.invoke('data:export', payload),
   importBackup: () => ipcRenderer.invoke('data:import'),

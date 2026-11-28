@@ -928,6 +928,28 @@ function bindEvents() {
   });
   els.settingsExportBtn.addEventListener('click', exportLibrary);
   $('#syncBtn').addEventListener('click', syncWordTrail);
+  $('#githubAuthBtn').addEventListener('click', authorizeGitHub);
+  $('#githubAuthCancelBtn').addEventListener('click', () => {
+    window.api.cancelGitHubAuthorization().catch(() => toast('取消授权失败，请重试。'));
+  });
+  $('#githubCopyCodeBtn').addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText($('#githubDeviceCode').textContent);
+      toast('验证码已复制');
+    } catch {
+      toast('请选中验证码后手动复制。');
+    }
+  });
+  $('#githubOpenDeviceBtn').addEventListener('click', () => {
+    window.api.openExternal('https://github.com/login/device')
+      .catch(() => toast('请在浏览器里打开 github.com/login/device。'));
+  });
+  window.api.onGitHubAuthCode((code) => {
+    if (!$('#githubAuthBtn').disabled) return;
+    $('#githubDeviceCode').textContent = code;
+    $('#githubDevice').hidden = false;
+    $('#githubAuthStatus').textContent = '请在 GitHub 输入验证码，确认账号并完成授权。';
+  });
   els.backupBtn.addEventListener('click', backupData);
   els.importBtn.addEventListener('click', importBackup);
   els.openFolderBtn.addEventListener('click', () => {
@@ -2553,6 +2575,32 @@ async function copyWeek() {
 
 /* ============================ settings / data ============================ */
 
+async function authorizeGitHub() {
+  const button = $('#githubAuthBtn');
+  if (button.disabled) return;
+  const status = $('#githubAuthStatus');
+  const cancel = $('#githubAuthCancelBtn');
+  button.disabled = true;
+  cancel.hidden = false;
+  status.textContent = '正在向 GitHub 请求验证码…';
+  try {
+    const result = await window.api.authorizeGitHub();
+    if (result.cancelled) {
+      status.textContent = '已取消等待授权。';
+      return;
+    }
+    status.textContent = `已授权 @${result.login}。关闭设置后可点「检查同步」。`;
+    toast('GitHub 授权成功');
+  } catch (error) {
+    status.textContent = String(error.message || error).replace(/^Error invoking remote method .*?: Error: /, '');
+  } finally {
+    $('#githubDevice').hidden = true;
+    $('#githubDeviceCode').textContent = '';
+    cancel.hidden = true;
+    button.disabled = false;
+  }
+}
+
 async function syncWordTrail() {
   const button = $('#syncBtn');
   if (button.disabled) return;
@@ -2564,6 +2612,14 @@ async function syncWordTrail() {
   try {
     await state.saveChain;
     const result = await window.api.syncWords(JSON.parse(snapshot));
+    if (result.reauthorize) {
+      button.textContent = '检查同步';
+      button.title = result.message;
+      openSettings();
+      $('#githubAuthStatus').textContent = result.message;
+      $('#githubAuthBtn').focus();
+      return;
+    }
     if (result.base) {
       if (JSON.stringify(state.data) !== snapshot) throw new Error('同步期间本机数据有变化，请再点一次同步。');
       const incoming = result.data && normalizeData({ ...previous, ...result.data });

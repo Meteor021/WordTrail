@@ -6,7 +6,7 @@ const fsSync = require('node:fs');
 const path = require('node:path');
 const { lookupWiktionary, findExamples, translateText } = require('./online');
 const { reviewPronunciation } = require('./review-pronunciation');
-const { sync, snapshotHash } = require('./github-sync');
+const { sync, snapshotHash, authorizeGitHub, AUTH_REQUIRED, DEVICE_URL } = require('./github-sync');
 
 const APP_NAME = '词迹 WordTrail';
 app.setName(APP_NAME);
@@ -175,8 +175,48 @@ ipcMain.handle('example:find', (_event, word, excludeIds) => findExamples(word, 
 ipcMain.handle('translate:online', (_event, text) => translateText(text));
 ipcMain.handle('review:pronunciation', (_event, request) => reviewPronunciation(request));
 let syncing = false;
+let githubAuthorization;
+const systemFetch = (url, options) => net.fetch(url, options);
+
+ipcMain.handle('github:authorize', async (event) => {
+  if (event.sender !== mainWindow?.webContents) throw new Error('无法从此窗口发起授权。');
+  if (githubAuthorization || syncing) throw new Error('请等待当前的 GitHub 操作完成。');
+  const controller = new AbortController();
+  githubAuthorization = controller;
+  const cancel = () => controller.abort();
+  event.sender.once('destroyed', cancel);
+  try {
+    // GitHub CLI does not inherit the operating system proxy used by Electron.
+    const routes = await event.sender.session.resolveProxy(DEVICE_URL).catch(() => '');
+    const [mode, address] = routes.split(';')[0].trim().split(/\s+/);
+    const scheme = { PROXY: 'http', HTTPS: 'https', SOCKS5: 'socks5' }[mode];
+    const login = await authorizeGitHub({
+      signal: controller.signal,
+      systemFetch,
+      proxy: scheme && address ? `${scheme}://${address}` : undefined,
+      onCode: (code) => {
+        if (controller.signal.aborted || event.sender.isDestroyed()) return;
+        event.sender.send('github:auth-code', code);
+        shell.openExternal(DEVICE_URL).catch(() => {});
+      },
+    });
+    return { login };
+  } catch (error) {
+    if (controller.signal.aborted) return { cancelled: true };
+    throw error;
+  } finally {
+    event.sender.removeListener('destroyed', cancel);
+    githubAuthorization = undefined;
+  }
+});
+
+ipcMain.handle('github:cancel-authorization', (event) => {
+  if (event.sender === mainWindow?.webContents) githubAuthorization?.abort();
+});
+
 ipcMain.handle('wordtrail:sync', async (_event, snapshot) => {
   if (syncing) throw new Error('同步正在进行中。');
+  if (githubAuthorization) throw new Error('请先完成或取消 GitHub 授权。');
   syncing = true;
   try {
     await dataSaveQueue;
@@ -193,7 +233,10 @@ ipcMain.handle('wordtrail:sync', async (_event, snapshot) => {
         cancelId: 0,
       });
       return ['cancel', 'local', 'remote'][answer.response];
-    }, { systemFetch: (url, options) => net.fetch(url, options) });
+    }, { systemFetch });
+  } catch (error) {
+    if (error.code === AUTH_REQUIRED) return { reauthorize: true, message: error.message };
+    throw error;
   } finally { syncing = false; }
 });
 

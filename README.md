@@ -50,7 +50,7 @@
 
 ### 使用发布包
 
-1. 打开 [最新版本](https://github.com/Meteor021/WordTrail/releases/latest)，下载 `WordTrail-1.1.5-Windows-x64.zip`。
+1. 打开 [最新版本](https://github.com/Meteor021/WordTrail/releases/latest)，下载 `WordTrail-1.1.6-Windows-x64.zip`。
 2. 解压到任意文件夹，双击 `词迹 WordTrail.exe`。
 3. 首次启动 Windows 可能提示“未知发布者”，这是未做代码签名导致的 SmartScreen 提示；确认文件来自本仓库后，可选择“更多信息 → 仍要运行”。
 
@@ -77,27 +77,19 @@ npm start
 
 同步功能使用 GitHub CLI（`gh`）。应用会优先使用便携包里的 `resources/github/gh.exe`；如果不存在，会使用 PATH 中的 `gh`。两者都没有时，会提示安装或改用自带 gh 的发布包。
 
-### 1. 登录自己的 GitHub 账号
+### 1. 在应用里登录或重新授权
 
-如果 `gh` 已在 PATH 中：
+1. 打开「设置 → GitHub 私有同步」，点击「登录 / 重新授权」。
+2. 点击「复制验证码」，在自动打开的 GitHub 页面填写验证码。浏览器未打开时，点击「打开 GitHub」。
+3. 在浏览器确认是存放词库备份的账号，再完成授权。回到词迹，看到账号名后关闭设置。
 
-```bash
-gh auth login --hostname github.com
-```
+如果「检查同步」发现登录过期或尚未登录，词迹会打开这项设置。授权本身只登录账号，之后仍需手动点击「检查同步」才会同步词库。
 
-如果使用的是便携版自带的 gh（在解压目录中执行）：
+也可以在解压目录中用 PowerShell 手动授权。已经安装 GitHub CLI 的用户可以直接运行 `gh auth login --hostname github.com --web`。
 
 ```powershell
-.\resources\github\gh.exe auth login --hostname github.com
+.\resources\github\gh.exe auth login --hostname github.com --web
 ```
-
-登录后可以用下面的命令确认当前账号：
-
-```bash
-gh api user --jq .login
-```
-
-应用在每次同步时都会重新读取这个账号，不依赖写死的用户名。
 
 ### 2. 创建私有备份仓库
 
@@ -154,7 +146,7 @@ dist/词迹 WordTrail-win32-x64/
 在 Windows PowerShell 中：
 
 ```powershell
-Compress-Archive -LiteralPath "dist\词迹 WordTrail-win32-x64" -DestinationPath "dist\WordTrail-1.1.5-Windows-x64.zip"
+Compress-Archive -LiteralPath "dist\词迹 WordTrail-win32-x64" -DestinationPath "dist\WordTrail-1.1.6-Windows-x64.zip"
 ```
 
 ## 快捷键
@@ -215,6 +207,7 @@ scripts/test-sync.mjs      同步账户隔离的 mock 测试
 
 ## 版本记录
 
+- 1.1.6（2026-11-28）从设置打开 GitHub 授权。登录过期时，「检查同步」会引导重新授权。
 - 1.1.5（2026-11-27）同步改为读取当前 `gh` 登录账号，动态确定 owner；仓库缺失时给出创建私有 `wordtrail-backup` 的说明；保留私有性、fork、默认分支和写权限校验；支持 PATH 中的 gh 与便携自带 gh；重写打包/测试脚本，版本号同步为 1.1.5。
 - 1.1.4（2026-11-26）下载 GitHub 词库更新时直接应用新版本，保留手动导出备份。
 - 1.1.3（2026-11-26）双机同步改用 GitHub 私有仓库及提交历史，沿用本机旧词库和设置。
