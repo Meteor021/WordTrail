@@ -4,10 +4,35 @@
 
 界面是中文的，学习数据默认保存在本机。英文查词先显示可用的离线结果，再补充中文维基词典释义。支持把词库同步到**你自己的 GitHub 私有仓库**，不依赖任何人的个人账号。
 
-- [下载最新版本](https://github.com/Meteor021/WordTrail/releases/latest)
-- [观看演示视频 WordTrail-demo.mp4](https://github.com/Meteor021/WordTrail/releases/latest/download/WordTrail-demo.mp4)
+[下载 Windows 64 位便携版](https://github.com/Meteor021/WordTrail/releases/latest) · [配置 GitHub 私有同步](#配置自己的私有同步)
 
-[![翻开复习卡，查看释义和自己保存的原句](docs/review.png)](https://github.com/Meteor021/WordTrail/releases/latest/download/WordTrail-demo.mp4)
+## 使用截图
+
+以下截图使用演示词库。
+
+### 查一个词，自动收入词库
+
+输入单词或短语，查看音标、释义和例句。查过的词会自动出现在词库里，可以加星标方便以后筛选。
+
+![查找 serendipity 后显示音标、在线释义和离线释义](docs/lookup.png)
+
+### 保存遇见这个词的原句
+
+在词条里点击「添加我的原句」，粘贴阅读或听力里遇到的句子，也可以附上中文翻译。
+
+![词条详情中的我的原句与自动例句](docs/example.png)
+
+### 翻卡复习
+
+先回想词义，卡住时可以点「看例句提示」。翻开答案后，选「忘记」「模糊」或「记得」，词迹会调整下次复习时间。
+
+![翻开复习卡后查看释义、保存的原句和三个评分选项](docs/review.png)
+
+### 回顾本周查过的词
+
+打开「汇总」，查看本周的新词和复习记录。点击「复习本周词汇」集中回顾，也可以导出 Markdown。
+
+![每周汇总中的查词统计、图表和复习本周词汇按钮](docs/weekly.png)
 
 ## 功能
 

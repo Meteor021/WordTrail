@@ -46,5 +46,5 @@
 六、版本与链接
 版本：1.1.5（2026-11-27）
 最新版本：https://github.com/Meteor021/WordTrail/releases/latest
-演示视频：https://github.com/Meteor021/WordTrail/releases/latest/download/WordTrail-demo.mp4
+使用截图与在线说明：https://github.com/Meteor021/WordTrail#使用截图
 源码与完整说明：README.md
